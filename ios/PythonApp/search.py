@@ -68,7 +68,6 @@ def fetch_url_meta(url: str, timeout: int = 30) -> tuple[str, str, str]:
         with YoutubeDL(
             {"quiet": True, "no_warnings": True, "skip_download": True,
              "noplaylist": True, "socket_timeout": timeout,
-             "extractor_args": {"youtube": {"player_client": ["android", "web"]}},
              **config.cookie_opts()}
         ) as ydl:
             info = ydl.extract_info(clean, download=False)

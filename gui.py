@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -147,6 +148,21 @@ class Worker(QThread):
             if sys.stderr is not None:  # 창모드 exe(stderr=None) 2차 크래시 방지
                 traceback.print_exc()
             self.done.emit(False, str(e))
+
+
+LOG_MAX_BYTES = 5 * 1024 * 1024
+
+
+def _append_log_file(msg: str) -> None:
+    """GUI 로그를 파일에도 누적 기록한다. 실패해도 앱 동작에는 영향 없음."""
+    try:
+        path = config.LOG_PATH
+        if os.path.exists(path) and os.path.getsize(path) > LOG_MAX_BYTES:
+            os.replace(path, path + ".old")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}\n")
+    except OSError:
+        pass
 
 
 def _reveal_log(log_fn) -> None:
@@ -1184,6 +1200,11 @@ class MainWindow(QMainWindow):
         log_head = QHBoxLayout()
         log_head.addWidget(QLabel("로그"))
         log_head.addStretch(1)
+        log_open_btn = QPushButton("로그 파일 열기")
+        log_open_btn.setObjectName("ghost")
+        log_open_btn.setToolTip(config.LOG_PATH)
+        log_open_btn.clicked.connect(self.open_log_file)
+        log_head.addWidget(log_open_btn)
         clear_btn = QPushButton("지우기")
         clear_btn.setObjectName("ghost")
         clear_btn.clicked.connect(self.clear_log)
@@ -1211,6 +1232,14 @@ class MainWindow(QMainWindow):
 
     def clear_log(self):
         self.log_view.clear()
+
+    def open_log_file(self):
+        try:
+            if not os.path.exists(config.LOG_PATH):
+                open(config.LOG_PATH, "a", encoding="utf-8").close()
+            QDesktopServices.openUrl(QUrl.fromLocalFile(config.LOG_PATH))
+        except OSError as e:
+            self.log(f"로그 파일을 열 수 없습니다: {e}")
 
     def _select_page(self, key: str) -> None:
         if key in self._page_keys:
@@ -1269,6 +1298,7 @@ class MainWindow(QMainWindow):
 
     def log(self, msg: str):
         self.log_view.appendPlainText(msg)
+        _append_log_file(msg)
 
     def closeEvent(self, e):
         for w in list(_THREADS):

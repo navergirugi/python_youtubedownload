@@ -20,6 +20,8 @@ UPDATE_TIMEOUT = 5
 
 # 사용자 저장위치 설정 (재빌드/재설치에도 유지되도록 홈 디렉토리에 저장)
 SETTINGS_PATH = os.path.join(os.path.expanduser("~"), ".musicdownloader.json")
+# 실패 원인 추적용 로그 파일 (GUI 로그 전체를 누적 기록)
+LOG_PATH = os.path.join(os.path.expanduser("~"), ".musicdownloader.log")
 
 YTSEARCH_N = 10
 
