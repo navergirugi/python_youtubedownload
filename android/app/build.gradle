@@ -11,8 +11,8 @@ android {
         applicationId "com.musicdownloader"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 2
+        versionName "1.0.16"
         // ffmpeg-kit 은 native lib 이라 JVM 단위 테스트로는 검증 불가.
         // 실제 기기/에뮬레이터에서만 돌아간다.
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
